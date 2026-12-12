@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guardianes de Chile</title>
+  <meta name="description" content="Conviértete en guardaparques de un ecosistema chileno y equilibra naturaleza, comunidad y economía.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="horizon" aria-hidden="true"></div>
+  <div id="weather" aria-hidden="true"></div>
+  <main id="app">
+
+    <!-- PANTALLA 1: Inicio -->
+    <section id="screen-start" class="screen active">
+      <header class="hero card glass">
+        <p class="eyebrow">Un juego sobre decisiones y consecuencias</p>
+        <h1>Guardianes de Chile</h1>
+        <button type="button" class="btn album-btn" data-album>📸 Mi álbum de especies</button>
+        <p class="lead">Elige un ecosistema real de Chile, conviértete en su guardaparques y decide su futuro junto a un compañero animal. Cada decisión cambia la naturaleza, la comunidad y la economía. Si una de las tres llega a cero, pierdes.</p>
+      </header>
+
+      <form id="start-form" class="card">
+        <div class="field-row">
+          <label>Tu nombre de guardián
+            <input id="player-name" type="text" maxlength="24" placeholder="Ej: Nathan" required autocomplete="nickname">
+          </label>
+          <label>¿Desde dónde juegas?
+            <select id="player-region" required></select>
+          </label>
+        </div>
+
+        <p class="field-title">Elige tu ecosistema</p>
+        <div id="eco-grid" class="eco-grid"></div>
+
+        <button type="submit" class="btn primary big" id="start-btn" disabled>Conocer mi ecosistema</button>
+      </form>
+
+      <section class="card ranking-card">
+        <h2>Ranking</h2>
+        <div id="ranking-start"></div>
+      </section>
+    </section>
+
+    <!-- PANTALLA 2: Presentación de la zona -->
+    <section id="screen-intro" class="screen">
+      <div class="card intro-card">
+        <div class="intro-top">
+          <div id="chile-map" class="chile-map" aria-label="Ubicación en Chile"></div>
+          <div>
+            <p class="eyebrow">Conoce tu ecosistema</p>
+            <h2 id="intro-title"></h2>
+            <p id="intro-where"></p>
+            <p id="intro-climate" class="muted"></p>
+            <ul id="intro-facts" class="facts"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Elige a tu compañero</h3>
+        <p class="muted small">Toca una especie para ver su ficha y elegirla como compañera. ⭐ es la recomendada.</p>
+        <div id="intro-species" class="species-grid"></div>
+      </div>
+
+      <div class="card companion-card">
+        <div class="companion-avatar" id="intro-avatar"></div>
+        <div class="companion-body">
+          <p class="bubble" id="intro-hello"></p>
+          <label class="name-field">Ponle nombre a tu compañero
+            <input id="buddy-name" type="text" maxlength="14" autocomplete="off">
+          </label>
+        </div>
+      </div>
+
+      <button class="btn primary big" id="intro-go">Comenzar mi guardia</button>
+    </section>
+
+    <!-- PANTALLA 3: Juego -->
+    <section id="screen-game" class="screen">
+      <div class="topbar">
+        <div>
+          <p class="eyebrow" id="eco-label"></p>
+          <h2 id="year-label"></h2>
+          <p class="season" id="season-label"></p>
+        </div>
+        <div class="topbar-right">
+          </div>
+          <button type="button" class="btn album-count" id="album-count" data-album title="Ver mi álbum"></button>
+          <p class="turn" id="turn-label"></p>
+        </div>
+      </div>
+
+      <div class="bars">
+        <div class="bar" data-key="n"><span class="bar-name">🌱 Naturaleza</span><div class="track"><div class="fill"></div></div><span class="bar-val"></span></div>
+        <div class="bar" data-key="c"><span class="bar-name">👥 Comunidad</span><div class="track"><div class="fill"></div></div><span class="bar-val"></span></div>
+        <div class="bar" data-key="e"><span class="bar-name">💰 Economía</span><div class="track"><div class="fill"></div></div><span class="bar-val"></span></div>
+      </div>
+
+      <div class="game-grid">
+      <div class="game-left">
+      <div id="scene" class="scene">
+        <div class="sky"></div>
+        <div class="daylight"></div>
+        <div class="stars-layer"></div>
+        <div class="sun"></div>
+        <div class="land back"></div>
+        <div class="land front"></div>
+        <div class="stage"></div>
+        <div class="rain-layer"></div>
+        <div class="fog-layer"></div>
+        <div id="species-row" class="species-row"></div>
+      </div>
+
+      <div class="card buddy-panel" id="buddy-panel">
+        <div class="buddy-head">
+          <div class="companion-avatar small-av" id="game-avatar"></div>
+          <div class="buddy-info">
+            <b id="buddy-title"></b>
+            <div id="buddy-needs" class="needs-mini"></div>
+            <small class="muted" id="buddy-tip"></small>
+          </div>
+        </div>
+        <div class="care">
+          <button class="btn care-btn" data-care="feed"><span id="food-emoji">🍃</span> Alimentar</button>
+          <button class="btn care-btn" data-care="play"><span>🎾</span> Jugar</button>
+          <button class="btn care-btn" data-care="heal"><span>🩹</span> Curar</button>
+        </div>
+        <p class="muted small care-left" id="care-left"></p>
+        <button class="btn talk-btn" id="talk-btn">💬 Conversar con tu compañero</button>
+      </div>
+      </div>
+      <div class="game-right">
+
+      <article id="dilemma-card" class="card dilemma">
+        <div class="companion-line" id="companion-ask"></div>
+        <p class="eyebrow" id="dilemma-eyebrow">Dilema</p>
+        <h3 id="dilemma-title"></h3>
+        <p id="dilemma-text"></p>
+        <button type="button" class="btn ghost listen-btn" id="listen-btn">🔈 Escuchar de nuevo</button>
+        <div id="options" class="options"></div>
+      </article>
+
+      <article id="outcome-card" class="card outcome hidden">
+        <p class="eyebrow" id="outcome-year"></p>
+        <p id="outcome-text" class="narration"></p>
+        <p id="event-text" class="event hidden"></p>
+        <div class="companion-line" id="companion-react"></div>
+        <p class="neighbor" id="neighbor-text"></p>
+        <div id="deltas" class="deltas"></div>
+        <button class="btn primary" id="next-btn">Continuar</button>
+      </article>
+
+      <!-- Minijuegos -->
+      <article id="mg-choose" class="card hidden">
+        <p class="eyebrow">Minijuego</p>
+        <h3>¡Tiempo de actuar!</h3>
+        <p>Elige qué barra quieres reforzar. Puedes ganar hasta <b>+12 puntos</b>.</p>
+        <div class="mg-options">
+          <button class="btn mg-pick" data-mg="n"><span>🌱</span><b>Rescate</b><small>Saca basura y amenazas sin tocar a las especies nativas</small></button>
+          <button class="btn mg-pick" data-mg="c"><span>👥</span><b>Trivia del territorio</b><small>Responde preguntas sobre tu ecosistema</small></button>
+          <button class="btn mg-pick" data-mg="e"><span>💰</span><b>Feria local</b><small>Encuentra los pares de productos de la zona</small></button>
+        </div>
+      </article>
+
+      <article id="mg-play" class="card hidden">
+        <div class="mg-head">
+          <h3 id="mg-title"></h3>
+          <span class="mg-timer" id="mg-timer"></span>
+        </div>
+        <p id="mg-help" class="muted"></p>
+        <div id="mg-area"></div>
+        <div id="mg-result" class="mg-result hidden">
+          <p id="mg-result-text"></p>
+          <button class="btn primary" id="mg-done">Volver a los dilemas</button>
+        </div>
+      </article>
+      </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 4: Final -->
+    <section id="screen-end" class="screen">
+      <div class="card end-card">
+        <p class="eyebrow" id="end-eyebrow"></p>
+        <h2 id="end-title"></h2>
+        <p id="end-text" class="lead"></p>
+        <div class="companion-card inline">
+          <div class="companion-avatar" id="end-avatar"></div>
+          <p class="bubble" id="end-bye"></p>
+        </div>
+        <p class="eyebrow">Así quedó tu ecosistema</p>
+        <div id="end-scene" class="end-scene"></div>
+        <div class="score-box">
+          <span>Huella de guardián</span>
+          <strong id="end-score">0</strong>
+        </div>
+        <p class="end-record" id="end-record"></p>
+        <p class="muted small" id="end-friend"></p>
+        <canvas id="certificate" width="1200" height="800" aria-label="Certificado de guardián"></canvas>
+        <div id="end-medals" class="end-medals"></div>
+        <div class="actions">
+          <button class="btn primary" id="download-btn">Descargar certificado</button>
+          <button class="btn" id="share-btn">Compartir</button>
+          <button class="btn" data-album>📸 Mi álbum</button>
+          <button class="btn ghost" id="restart-btn">Jugar otra vez</button>
+        </div>
+      </div>
+      <section class="card ranking-card">
+        <h2>Ranking</h2>
+        <div id="ranking-end"></div>
+      </section>
+    </section>
+
+  </main>
+
+  <!-- Ficha de especie -->
+  <dialog id="species-dialog" class="species-dialog">
+    <form method="dialog">
+      <button class="close" aria-label="Cerrar">✕</button>
+    </form>
+    <figure class="sd-photo" id="sd-photo">
+      <div class="sd-emoji" id="sd-emoji"></div>
+      <img id="sd-img" alt="" hidden>
+      <figcaption id="sd-credit" hidden>Foto: Wikimedia Commons · <a id="sd-wiki" href="#" target="_blank" rel="noopener">Ver más en Wikipedia ↗</a></figcaption>
+    </figure>
+    <h3 id="sd-name"></h3>
+    <p class="sd-sci" id="sd-sci"></p>
+    <span class="status" id="sd-status"></span>
+    <h4>¿Sabías que...?</h4>
+    <p id="sd-fact"></p>
+    <h4>Sus amenazas</h4>
+    <p id="sd-threat"></p>
+    <h4>Cómo ayudar</h4>
+    <p id="sd-help"></p>
+    <button class="btn primary big" id="sd-choose">Elegir como compañero</button>
+  </dialog>
+
+  <!-- Cinemática: la escena en grande -->
+  <div id="cinema" class="cinema hidden">
+    <div class="cine-box">
+      <div class="cine-frame" id="cine-frame"></div>
+      <div class="cine-sub">
+        <p class="eyebrow" id="cine-year"></p>
+        <p id="cine-text" class="narration"></p>
+        <p id="cine-event" class="event hidden"></p>
+        <button class="btn primary" id="cine-next">Ver detalles ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centro de rescate: cuidar al compañero -->
+  <dialog id="care-dialog" class="care-dialog">
+    <div class="care-head">
+      <div>
+        <p class="eyebrow">Centro de rescate</p>
+        <h3 id="care-title"></h3>
+      </div>
+      <div id="care-needs" class="care-needs"></div>
+    </div>
+    <div id="care-area" class="care-area"></div>
+    <p id="care-msg" class="care-msg"></p>
+    <div class="care-foot"><button class="btn" id="care-close">Terminar</button></div>
+  </dialog>
+
+  <!-- Álbum de fotos -->
+  <dialog id="album-dialog" class="album-dialog">
+    <form method="dialog"><button class="close" aria-label="Cerrar">✕</button></form>
+    <h3>📸 Mi álbum de especies</h3>
+    <p class="muted small">Cuando una especie aparezca en el paisaje, tócala rápido para sacarle una foto. Algunas son muy raras ✨. Toca una foto para ver su ficha.</p>
+    <div id="album-grid"></div>
+    <h3 class="medals-title">🏅 Medallas</h3>
+    <div id="medal-grid" class="medal-grid"></div>
+  </dialog>
+
+  <!-- Conversar con el compañero -->
+  <dialog id="chat-dialog" class="chat-dialog">
+    <div class="chat-head">
+      <span class="chat-avatar" id="chat-avatar"></span>
+      <div><h3 id="chat-title"></h3><small class="muted" id="chat-mode"></small></div>
+      <button class="close" id="chat-close" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="chat-log" class="chat-log"></div>
+    <div id="chat-quick" class="chat-quick"></div>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-input" type="text" maxlength="200" placeholder="Escribe tu pregunta..." autocomplete="off">
+      <button class="btn primary">Enviar</button>
+    </form>
+  </dialog>
+
+  <footer class="footer">Hecho para el Hackathon Powered by AWS · Datos de especies con fines educativos (estado de conservación según la UICN o la clasificación oficial de Chile)</footer>
+
+          <div class="sound-wrap sound-float">
+            <button type="button" class="btn icon-btn" id="sfx-toggle" title="Sonido y volumen">🔊 <span>Sonido</span></button>
+            <div class="sound-panel hidden" id="sound-panel">
+              <label class="mute-row"><input type="checkbox" id="snd-on"> Sonido activado</label>
+              <label>🎵 Música <input type="range" id="snd-mus" min="0" max="1" step="0.05"></label>
+              <label>🌬️ Ambiente <input type="range" id="snd-amb" min="0" max="1" step="0.05"></label>
+              <label>✨ Efectos <input type="range" id="snd-fx" min="0" max="1" step="0.05"></label>
+              <label>🗣️ Voz <input type="range" id="snd-vv" min="0" max="1" step="0.05"></label>
+              <label class="mute-row"><input type="checkbox" id="snd-voice"> Narración en voz alta</label>
+            </div>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="extras.js"></script>
+  <script src="scenes.js"></script>
+  <script src="stage.js"></script>
+  <script src="care.js"></script>
+  <script src="photos.js"></script>
+  <script src="sound.js"></script>
+  <script src="chat.js"></script>
+  <script src="consequences.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
