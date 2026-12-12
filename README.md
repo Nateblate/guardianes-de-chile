@@ -66,4 +66,6 @@ flowchart LR
 
 ## Equipo
 
+**Jaime Silva López (Nathan)**
+
 Proyecto creado para el Hackathon Powered by AWS (Chile, diciembre 2026), con ayuda de Claude Code.
