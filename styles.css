@@ -680,9 +680,9 @@ body.no-scroll { overflow: hidden; }
 .chat-log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: #f7faf6; }
 .msg { display: flex; gap: 8px; align-items: flex-end; max-width: 88%; }
 .msg p { margin: 0; padding: 10px 14px; border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-.msg.me { align-self: flex-end; }
-.msg.me p { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
-.msg.buddy p { border-bottom-left-radius: 4px; }
+.msg.msg-me { align-self: flex-end; }
+.msg.msg-me p { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.msg.msg-buddy p { border-bottom-left-radius: 4px; }
 .msg-av { font-size: 1.6rem; font-family: "Noto Color Emoji", sans-serif; }
 .typing-msg p { animation: blink 1s infinite; }
 .chat-quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 16px 0; }

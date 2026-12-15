@@ -57,9 +57,10 @@ window.Chat = (() => {
         clearTimeout(t);
         if (res.ok) {
           const data = await res.json();
-          if (data.answer) return data.answer.trim();
+          if (data.answer) { $("#chat-mode").textContent = "Respuestas con IA (Amazon Bedrock)"; return data.answer.trim(); }
         }
       } catch (_) { /* usamos el cerebro local */ }
+      $("#chat-mode").textContent = "IA no disponible: respondo con la ficha de la especie";
     }
     await new Promise((r) => setTimeout(r, 500));
     return localAnswer(q);
@@ -67,7 +68,7 @@ window.Chat = (() => {
 
   function add(who, text) {
     const el = document.createElement("div");
-    el.className = "msg " + who;
+    el.className = "msg msg-" + who; // "msg-" evita chocar con la clase .buddy del escenario
     el.innerHTML = who === "buddy" ? `<span class="msg-av">${ctx.species.emoji}</span><p></p>` : "<p></p>";
     el.querySelector("p").textContent = text;
     $("#chat-log").appendChild(el);
@@ -99,7 +100,7 @@ window.Chat = (() => {
     $("#chat-avatar").textContent = ctx.species.emoji;
     $("#chat-log").innerHTML = "";
     $("#chat-quick").innerHTML = QUICK.map((q) => `<button type="button" class="chip">${q}</button>`).join("");
-    $("#chat-mode").textContent = window.GAME_CONFIG.apiUrl ? "Respuestas con IA (Amazon Bedrock)" : "Respuestas con la ficha de la especie";
+    $("#chat-mode").textContent = window.GAME_CONFIG.apiUrl ? "Con IA (Amazon Bedrock) o la ficha de la especie" : "Respuestas con la ficha de la especie";
     add("buddy", `¡Hola! Soy ${ctx.name}. Pregúntame lo que quieras sobre mí o sobre ${ctx.eco.name}.`);
     $("#chat-dialog").showModal();
     setTimeout(() => $("#chat-input").focus(), 50);
