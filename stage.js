@@ -190,7 +190,9 @@ window.Stage = (() => {
           const el = document.createElement("div");
           el.className = "person";
           el.style.left = cx + (i - 1) * 7 + "%";
-          el.style.bottom = rnd(11, 15) + "%";
+          const y = rnd(11, 15);
+          el.style.bottom = y + "%";
+          el.style.zIndex = String(100 - Math.round(y)); // siempre delante del lago (z-index 1)
           el.innerHTML = `<span>${pick(PEOPLE)}</span><em>💬</em>`;
           el.querySelector("em").style.animationDelay = i * 0.45 + "s";
           stage.appendChild(el);
