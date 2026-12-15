@@ -26,9 +26,18 @@ window.Stage = (() => {
     return name;
   }
   function hasLake() { return !!stage.querySelector(".lake"); }
-  function groundY(name) {
+  function groundY(name, x) {
     if (WATER.includes(name) && hasLake()) return rnd(15, 20);
-    return rnd(12, 32);
+    const y = rnd(12, 32);
+    // los árboles, casas, etc. no se paran sobre el agua: van a la orilla de atrás
+    if (hasLake() && onLake(x, y)) return rnd(27, 33);
+    return y;
+  }
+  function onLake(x, y) {
+    const l = stage.querySelector(".lake");
+    const k = parseFloat(l.style.getPropertyValue("--k")) || 1;
+    const halfW = 23 * k, top = 19.5 + 6.5 * k, bottom = 19.5 - 6.5 * k - 2;
+    return x > 40 - halfW && x < 40 + halfW && y > bottom && y < top;
   }
   function waterX(name, x) {
     // los elementos de agua se van a la laguna si existe
@@ -38,7 +47,7 @@ window.Stage = (() => {
 
   function addProp(name, x, y, opts = {}) {
     x = waterX(name, x);
-    y = y ?? groundY(name);
+    y = y ?? groundY(name, x);
     const el = document.createElement("div");
     el.className = "prop" + (opts.cls ? " " + opts.cls : "") + (opts.base ? " base" : "");
     el.dataset.e = name;

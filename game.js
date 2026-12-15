@@ -501,7 +501,7 @@
     Stage.init(s, e);
     Stage.buddy(buddySpecies().emoji, state.buddyName, () => care("pet"));
     $("#species-row").innerHTML = e.species.map((sp, i) =>
-      `<button class="sp" data-sp="${i}" title="Ver ficha: ${escapeHtml(sp.name)}"><span class="sp-ico">${sp.emoji}</span>${escapeHtml(sp.name)}</button>`).join("");
+      `<button class="sp" data-sp="${i}" title="Ver ficha: ${escapeHtml(sp.name)}"><span class="sp-ico">${sp.emoji}</span><span class="sp-name">${escapeHtml(sp.name)}</span></button>`).join("");
     tagSceneAnimals();
     updateScene();
   }

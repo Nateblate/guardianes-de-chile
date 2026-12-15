@@ -686,6 +686,7 @@ body.no-scroll { overflow: hidden; }
 .msg-av { font-size: 1.6rem; font-family: "Noto Color Emoji", sans-serif; }
 .typing-msg p { animation: blink 1s infinite; }
 .chat-quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 16px 0; }
+@media (max-width: 600px) { .chat-quick { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .chat-quick .chip { flex: none; } }
 .chip { font: inherit; font-size: .82rem; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
 .chip:hover { border-color: var(--accent); background: #f0f8f2; }
 .chat-form { display: flex; gap: 8px; padding: 12px 16px 16px; }
@@ -742,3 +743,4 @@ body.no-scroll { overflow: hidden; }
 .listen-btn { margin-top: 4px; font-size: .85rem; padding: 6px 12px; }
 .end-record { font-weight: 700; color: var(--accent); margin: 4px 0; }
 .species-row .sp { font-size: clamp(13px, .62em, 19px); padding: 4px 12px 4px 8px; }
+@media (max-width: 600px) { .species-row .sp .sp-name { display: none; } .species-row .sp { padding: 4px 8px; } }
