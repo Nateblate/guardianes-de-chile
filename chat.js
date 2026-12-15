@@ -4,6 +4,7 @@
 window.Chat = (() => {
   const $ = (s) => document.querySelector(s);
   let ctx = null, history = [], busy = false;
+  let aiDown = false; // si la IA falla una vez, el resto de la partida responde al tiro con la ficha
 
   const QUICK = ["¿Qué comes?", "¿Dónde vives?", "¿Por qué estás en peligro?", "¿Cómo te puedo ayudar?", "Cuéntame un dato curioso", "¿Cómo te sientes?"];
 
@@ -40,7 +41,7 @@ window.Chat = (() => {
 
   async function answer(q) {
     const api = window.GAME_CONFIG.apiUrl;
-    if (api) {
+    if (api && !aiDown) {
       try {
         const controller = new AbortController();
         const t = setTimeout(() => controller.abort(), 8000);
@@ -60,6 +61,7 @@ window.Chat = (() => {
           if (data.answer) { $("#chat-mode").textContent = "Respuestas con IA (Amazon Bedrock)"; return data.answer.trim(); }
         }
       } catch (_) { /* usamos el cerebro local */ }
+      aiDown = true;
       $("#chat-mode").textContent = "IA no disponible: respondo con la ficha de la especie";
     }
     await new Promise((r) => setTimeout(r, 500));
@@ -100,7 +102,8 @@ window.Chat = (() => {
     $("#chat-avatar").textContent = ctx.species.emoji;
     $("#chat-log").innerHTML = "";
     $("#chat-quick").innerHTML = QUICK.map((q) => `<button type="button" class="chip">${q}</button>`).join("");
-    $("#chat-mode").textContent = window.GAME_CONFIG.apiUrl ? "Con IA (Amazon Bedrock) o la ficha de la especie" : "Respuestas con la ficha de la especie";
+    $("#chat-mode").textContent = !window.GAME_CONFIG.apiUrl ? "Respuestas con la ficha de la especie"
+      : aiDown ? "IA no disponible: respondo con la ficha de la especie" : "Con IA (Amazon Bedrock) o la ficha de la especie";
     add("buddy", `¡Hola! Soy ${ctx.name}. Pregúntame lo que quieras sobre mí o sobre ${ctx.eco.name}.`);
     $("#chat-dialog").showModal();
     setTimeout(() => $("#chat-input").focus(), 50);
