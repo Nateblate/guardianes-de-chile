@@ -38,6 +38,7 @@ window.Care = (() => {
     renderNeeds();
   }
   function say(text) { $("#care-msg").textContent = text; }
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   function pet(cls) {
     const p = $("#care-pet");
     p.classList.remove("happy", "sick", "munch");
@@ -165,6 +166,14 @@ window.Care = (() => {
     };
     area.onpointermove = (e) => setX(e.clientX);
     area.onpointerdown = (e) => setX(e.clientX);
+    const react = (emoji) => {
+      const e = document.createElement("div");
+      e.className = "care-react";
+      e.textContent = emoji;
+      e.style.left = x + "%";
+      area.appendChild(e);
+      setTimeout(() => e.remove(), 900);
+    };
     timer.textContent = `⏱ ${left}s · Atrapados: 0`;
     timers.push(setInterval(() => {
       left--;
@@ -186,7 +195,9 @@ window.Care = (() => {
       const check = setTimeout(() => {
         if (finished) return;
         if (Math.abs(ix - x) < 11) {
-          if (isBad) { change("health", -4); pet("sick"); window.Sound?.play("sick"); } else { caught++; change("fun", 5); pet("happy"); burst("✨", 2); window.Sound?.play("pop"); }
+          // sin saltos ni sacudidas (molestan al moverse): solo una carita sobre el compañero
+          if (isBad) { change("health", -4); react(pick(["😢", "🤢", "😞"])); window.Sound?.play("sick"); }
+          else { caught++; change("fun", 5); react(pick(["😊", "💖", "😋", "❤️"])); window.Sound?.play("pop"); }
           it.remove();
         }
       }, 1500);
