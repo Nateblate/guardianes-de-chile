@@ -1,7 +1,14 @@
 // Lambda "guardianes-narrador": narra con Amazon Bedrock las consecuencias de las
-// decisiones del jugador (POST /narrate) y hace hablar al compañero animal (POST /chat).
-// Si algo falla, responde error y el juego usa sus textos de respaldo.
+// decisiones del jugador (POST /narrate), hace hablar al compañero animal (POST /chat)
+// y guarda el ranking por región en DynamoDB (POST /score y POST /ranking).
+// Si algo falla, responde error y el juego usa sus textos y su ranking local.
 import { BedrockRuntimeClient, ConverseCommand } from "@aws-sdk/client-bedrock-runtime";
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DynamoDBDocumentClient, UpdateCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
+
+const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+const TABLE = process.env.TABLE_NAME || "guardianes-ranking";
+const MAX_SCORE = 1000; // el puntaje real del juego no pasa de ~600
 
 // Bedrock se llama en us-east-1 (en us-east-2 la cuenta no tiene cuota de tokens para modelos).
 const client = new BedrockRuntimeClient({ region: process.env.BEDROCK_REGION || "us-east-1" });
@@ -61,6 +68,63 @@ async function chat(b) {
   return { answer: await ask(CHAT_SYSTEM(b), msgs) };
 }
 
+// ---------- Ranking (DynamoDB) ----------
+// Un ítem por jugador y lugar (pk = "nombre|lugar"), con su MEJOR puntaje.
+const ECOS = ["atacama", "valdiviano", "patagonia", "chiloe"];
+const cleanName = (v) => clip(v, 24).replace(/[<>{}\[\]\\]/g, "").replace(/\s+/g, " ").trim();
+
+async function saveScore(b) {
+  const player = cleanName(b.player);
+  const place = cleanName(b.place);
+  const score = Math.round(Number(b.score));
+  if (!player || !place || !Number.isFinite(score) || score < 0 || score > MAX_SCORE) {
+    return { status: 400, body: { error: "Datos inválidos" } };
+  }
+  const pk = `${player.toLowerCase()}|${place.toLowerCase()}`;
+  try {
+    // Solo se guarda si supera el récord anterior de ese jugador.
+    await db.send(new UpdateCommand({
+      TableName: TABLE,
+      Key: { pk },
+      UpdateExpression: "SET player = :p, place = :pl, fromChile = :fc, eco = :e, score = :s, #at = :at",
+      ConditionExpression: "attribute_not_exists(score) OR score < :s",
+      ExpressionAttributeNames: { "#at": "at" },
+      ExpressionAttributeValues: {
+        ":p": player, ":pl": place, ":fc": b.fromChile !== false,
+        ":e": ECOS.includes(b.eco) ? b.eco : "", ":s": score, ":at": Date.now()
+      }
+    }));
+  } catch (err) {
+    if (err.name !== "ConditionalCheckFailedException") throw err; // no superó su récord: está bien
+  }
+  return { status: 200, body: await ranking() };
+}
+
+async function ranking() {
+  const items = [];
+  let ExclusiveStartKey;
+  do { // la tabla es pequeña; se lee completa (máximo 2 páginas)
+    const out = await db.send(new ScanCommand({ TableName: TABLE, ExclusiveStartKey }));
+    items.push(...(out.Items || []));
+    ExclusiveStartKey = out.LastEvaluatedKey;
+  } while (ExclusiveStartKey && items.length < 2000);
+  const scores = items.map((i) => ({
+    player: i.player, place: i.place, fromChile: i.fromChile !== false, eco: i.eco, score: Number(i.score) || 0
+  }));
+  const byPlace = {};
+  for (const s of scores) {
+    const key = `${s.fromChile ? "cl" : "xx"}:${s.place}`;
+    byPlace[key] = byPlace[key] || { place: s.place, fromChile: s.fromChile, total: 0, players: 0 };
+    byPlace[key].total += s.score;
+    byPlace[key].players += 1;
+  }
+  return {
+    places: Object.values(byPlace).sort((a, b) => b.total - a.total).slice(0, 10),
+    top: scores.sort((a, b) => b.score - a.score).slice(0, 10),
+    totalPlayers: scores.length
+  };
+}
+
 export const handler = async (event) => {
   const method = event.requestContext?.http?.method || event.httpMethod;
   const path = event.rawPath || event.path || "";
@@ -73,6 +137,16 @@ export const handler = async (event) => {
     body = JSON.parse(raw || "{}");
   } catch {
     return json(400, { error: "JSON inválido" });
+  }
+  if (path.endsWith("/score") || path.endsWith("/ranking")) {
+    try {
+      if (path.endsWith("/ranking")) return json(200, await ranking());
+      const r = await saveScore(body);
+      return json(r.status, r.body);
+    } catch (err) {
+      console.error("Error DynamoDB:", err.name, err.message);
+      return json(502, { error: "Ranking no disponible" });
+    }
   }
   try {
     if (path.endsWith("/narrate")) return json(200, await narrate(body));

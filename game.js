@@ -1053,8 +1053,11 @@
 
   $("#restart-btn").addEventListener("click", () => { Sound.stopAmbient(); Sound.stopVoice(); show("#screen-start"); });
 
-  // ---------- Ranking (local por ahora; luego DynamoDB) ----------
-  // Cada jugador aparece una sola vez, con su mejor puntaje
+  // ---------- Ranking (en línea con DynamoDB; respaldo local) ----------
+  // Cada jugador aparece una sola vez, con su mejor puntaje.
+  // Si hay API, el ranking se comparte entre todos los jugadores (Lambda + DynamoDB).
+  // Si no hay internet o falla, se muestra el ranking guardado en este navegador.
+  let onlineRanking = null;
   const playerKey = (s) => (s.player || "").trim().toLowerCase();
   function bestPerPlayer(list) {
     const best = {};
@@ -1068,38 +1071,80 @@
     return bestPerPlayer(JSON.parse(localStorage.getItem("gdc-scores") || "[]")
       .map((s) => ({ ...s, place: s.place || s.region, fromChile: s.fromChile !== false })));
   }
+  async function rankingApi(path, body) {
+    if (!CFG.apiUrl) return null;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const res = await fetch(CFG.apiUrl.replace(/\/$/, "") + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify(body || {})
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      return Array.isArray(data.places) && Array.isArray(data.top) ? data : null;
+    } catch (err) {
+      console.warn("Ranking en línea no disponible, usando el local:", err.message);
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  function refreshRankings() {
+    renderRanking("#ranking-end");
+    renderRanking("#ranking-start");
+  }
+  async function loadOnlineRanking() {
+    const data = await rankingApi("/ranking");
+    if (data) { onlineRanking = data; refreshRankings(); }
+  }
   function saveScore(pts) {
     const scores = loadScores();
     const prev = scores.find((s) => playerKey(s) === playerKey({ player: state.player }));
     state.prevBest = prev ? prev.score : null;
+    const entry = { player: state.player, place: state.place, fromChile: state.fromChile, eco: state.ecoKey, score: pts };
+    rankingApi("/score", entry).then((data) => { if (data) { onlineRanking = data; refreshRankings(); } });
     if (prev && prev.score >= pts) return; // no superó su récord: se queda el anterior
     const others = scores.filter((s) => s !== prev);
-    others.push({ player: state.player, place: state.place, fromChile: state.fromChile, eco: state.ecoKey, score: pts, at: Date.now() });
+    others.push({ ...entry, at: Date.now() });
     localStorage.setItem("gdc-scores", JSON.stringify(others.slice(-200)));
   }
-  function renderRanking(sel) {
+  function localRanking() {
     const scores = loadScores();
-    const el = $(sel);
-    if (!scores.length) {
-      el.innerHTML = '<p class="muted">Aún no hay partidas. ¡Sé el primer guardián de tu región o país!</p>';
-      return;
-    }
-    // Suma de puntos por región de Chile o país
     const byPlace = {};
     for (const s of scores) {
-      const key = placeLabel(s);
-      byPlace[key] = byPlace[key] || 0;
-      byPlace[key] += s.score;
+      const key = (s.fromChile ? "cl:" : "xx:") + s.place;
+      byPlace[key] = byPlace[key] || { place: s.place, fromChile: s.fromChile, total: 0 };
+      byPlace[key].total += s.score;
     }
-    const places = Object.entries(byPlace).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const top = [...scores].sort((a, b) => b.score - a.score).slice(0, 6);
-    const max = places[0][1];
-    el.innerHTML = `
+    return {
+      places: Object.values(byPlace).sort((a, b) => b.total - a.total).slice(0, 6),
+      top: [...scores].sort((a, b) => b.score - a.score).slice(0, 6)
+    };
+  }
+  function renderRanking(sel) {
+    const el = $(sel);
+    if (!el) return;
+    const online = !!onlineRanking;
+    const data = onlineRanking || localRanking();
+    const source = online
+      ? `<p class="muted">🌐 Ranking en línea de todos los guardianes${onlineRanking.totalPlayers ? ` · ${onlineRanking.totalPlayers} jugadores` : ""}</p>`
+      : (CFG.apiUrl ? '<p class="muted">📱 Ranking de este dispositivo (sin conexión al ranking en línea)</p>' : "");
+    if (!data.top.length) {
+      el.innerHTML = source + '<p class="muted">Aún no hay partidas. ¡Sé el primer guardián de tu región o país!</p>';
+      return;
+    }
+    const places = data.places.slice(0, 6);
+    const top = data.top.slice(0, 6);
+    const max = Math.max(1, places[0] ? places[0].total : 1);
+    el.innerHTML = source + `
       <div class="rank-cols">
         <div>
           <h4>Regiones y países</h4>
-          <ol class="rank">${places.map(([p, total]) => `
-            <li><span>${escapeHtml(p)}</span><span class="rank-bar"><i style="width:${(total / max) * 100}%"></i></span><b>${total}</b></li>`).join("")}
+          <ol class="rank">${places.map((p) => `
+            <li><span>${escapeHtml(placeLabel(p))}</span><span class="rank-bar"><i style="width:${(p.total / max) * 100}%"></i></span><b>${p.total}</b></li>`).join("")}
           </ol>
         </div>
         <div>
@@ -1112,4 +1157,5 @@
   }
 
   initStart();
+  loadOnlineRanking();
 })();
