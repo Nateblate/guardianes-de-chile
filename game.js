@@ -18,6 +18,7 @@
     { id: "sabio", icon: "🧠", name: "Sabio del territorio", desc: "Responde 3 de 3 en la trivia." },
     { id: "curioso", icon: "💬", name: "Curioso", desc: "Hazle 5 preguntas a tu compañero." },
     { id: "explorador", icon: "🗺️", name: "Explorador", desc: "Juega los 4 ecosistemas." },
+    { id: "embajador", icon: "🇨🇱", name: "Embajador de Chile", desc: "Protege las 4 zonas del mapa." },
     { id: "redencion", icon: "🔄", name: "Segunda oportunidad", desc: "Repara una consecuencia de una mala decisión." }
   ];
 
@@ -101,6 +102,7 @@
       btn.classList.add("selected");
       state.ecoKey = btn.dataset.eco;
       applyTheme(eco());
+      Journey.render(state.ecoKey); // la zona elegida parpadea en el mapa
       Sound.ensure();
       Sound.ambient(state.ecoKey); // el navegador solo deja sonar después de un clic
       Sound.music(state.ecoKey);
@@ -119,6 +121,7 @@
       showIntro();
     });
     renderRanking("#ranking-start");
+    Journey.render();
   }
 
   function validateStart() {
@@ -969,6 +972,15 @@
     else if (pts > state.prevBest) rec.textContent = `🏆 ¡Nuevo récord personal! Antes tenías ${state.prevBest}.`;
     else rec.textContent = `Tu récord sigue siendo ${state.prevBest} puntos. En el ranking se guarda solo tu mejor partida.`;
     Sound.speak(`${$("#end-title").textContent}. ${$("#end-text").textContent}`, "narrator");
+    // Viaje por Chile: la zona cambia de color según el resultado
+    const oldPhase = Journey.phase(state.ecoKey);
+    const justCompleted = Journey.record(state.ecoKey, { won: !state.lost, nature: state.bars.n, title: state.lost ? "" : tier.title, score: pts });
+    Journey.renderEnd(state.ecoKey, oldPhase);
+    Journey.render(state.ecoKey);
+    if (justCompleted) {
+      award("embajador");
+      setTimeout(() => Journey.openGrand(state.player), 2500);
+    }
     renderRanking("#ranking-end");
     renderRanking("#ranking-start");
     show("#screen-end");

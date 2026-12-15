@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <div id="horizon" aria-hidden="true"></div>
@@ -40,6 +40,8 @@
 
         <button type="submit" class="btn primary big" id="start-btn" disabled>Conocer mi ecosistema</button>
       </form>
+
+      <section class="card journey-card" id="journey"></section>
 
       <section class="card ranking-card">
         <h2>Ranking</h2>
@@ -201,6 +203,7 @@
           <strong id="end-score">0</strong>
         </div>
         <p class="end-record" id="end-record"></p>
+        <div class="end-journey" id="end-journey"></div>
         <p class="muted small" id="end-friend"></p>
         <canvas id="certificate" width="1200" height="800" aria-label="Certificado de guardián"></canvas>
         <div id="end-medals" class="end-medals"></div>
@@ -293,6 +296,26 @@
     </form>
   </dialog>
 
+  <!-- Certificado de Embajador (al proteger las 4 zonas) -->
+  <dialog id="grand-dialog" class="grand-dialog">
+    <button class="close" id="grand-close" aria-label="Cerrar">✕</button>
+    <p class="eyebrow">🎉 ¡Completaste tu viaje por Chile!</p>
+    <h2>Embajador de la Naturaleza de Chile</h2>
+    <canvas id="grand-cert" width="1200" height="800" aria-label="Certificado de Embajador"></canvas>
+    <div class="grand-explore">
+      <h3>¿Y ahora? La aventura sigue fuera del juego 🧭</h3>
+      <ul>
+        <li>🏜️ Visita un parque real: Pan de Azúcar (Atacama), Alerce Costero (Los Ríos), Parque Nacional Chiloé o Torres del Paine.</li>
+        <li>🗣️ Aprende una palabra de un pueblo originario: <b>Ñuke Mapu</b> significa «Madre Tierra» en mapudungun.</li>
+        <li>🔎 Sé científico ciudadano: fotografía especies cerca de tu casa y súbelas a iNaturalist.</li>
+        <li>📚 Pregúntale a tu compañero todo lo que no sepas: cada respuesta es una nueva pista.</li>
+      </ul>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="grand-download">Descargar certificado</button>
+    </div>
+  </dialog>
+
   <footer class="footer">Hecho para el Hackathon Powered by AWS · Datos de especies con fines educativos (estado de conservación según la UICN o la clasificación oficial de Chile)</footer>
 
           <div class="sound-wrap sound-float">
@@ -306,16 +329,17 @@
               <label class="mute-row"><input type="checkbox" id="snd-voice"> Narración en voz alta</label>
             </div>
 
-  <script src="config.js?v=6"></script>
-  <script src="data.js?v=6"></script>
-  <script src="extras.js?v=6"></script>
-  <script src="scenes.js?v=6"></script>
-  <script src="stage.js?v=6"></script>
-  <script src="care.js?v=6"></script>
-  <script src="photos.js?v=6"></script>
-  <script src="sound.js?v=6"></script>
-  <script src="chat.js?v=6"></script>
-  <script src="consequences.js?v=6"></script>
-  <script src="game.js?v=6"></script>
+  <script src="config.js?v=7"></script>
+  <script src="data.js?v=7"></script>
+  <script src="extras.js?v=7"></script>
+  <script src="scenes.js?v=7"></script>
+  <script src="stage.js?v=7"></script>
+  <script src="care.js?v=7"></script>
+  <script src="photos.js?v=7"></script>
+  <script src="sound.js?v=7"></script>
+  <script src="chat.js?v=7"></script>
+  <script src="journey.js?v=7"></script>
+  <script src="consequences.js?v=7"></script>
+  <script src="game.js?v=7"></script>
 </body>
 </html>

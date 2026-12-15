@@ -746,3 +746,36 @@ body.no-scroll { overflow: hidden; }
 @media (max-width: 600px) { .species-row .sp .sp-name { display: none; } .species-row .sp { padding: 4px 8px; } }
 .care-react { position: absolute; bottom: 4.8rem; transform: translateX(-50%); font-size: 2.2rem; pointer-events: none; font-family: "Noto Color Emoji", sans-serif; animation: react-up .9s ease-out forwards; z-index: 5; }
 @keyframes react-up { 0% { opacity: 0; translate: 0 10px; scale: .6; } 25% { opacity: 1; scale: 1.15; } 100% { opacity: 0; translate: 0 -40px; scale: 1; } }
+
+/* ===== Viaje por Chile (mapa de progreso) ===== */
+.journey-card { display: grid; grid-template-columns: minmax(220px, 360px) 1fr; gap: 24px; align-items: center; }
+.journey-map svg { width: 100%; height: auto; display: block; max-height: 520px; }
+.journey-map .jz { cursor: pointer; }
+.journey-map .jz .jband { transition: fill .6s, opacity .3s; }
+.journey-map .jz:hover .jband { opacity: .8; }
+.journey-map .jz.sel text { font-weight: 800; }
+.journey-map .jemoji { font-family: "Noto Color Emoji", sans-serif; }
+.journey-info h2 { margin: 0 0 6px; }
+.journey-bar { height: 12px; border-radius: 99px; background: #e5e9e2; overflow: hidden; margin: 12px 0 6px; }
+.journey-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e8a33d, #3c8c5a); border-radius: 99px; transition: width 1s; }
+.journey-count { margin: 0 0 10px; }
+.journey-legend { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; font-size: .9rem; }
+.journey-legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; }
+.sw.ph0 { background: #d9ded6; } .sw.ph1 { background: #f3d36b; } .sw.ph2 { background: #3c8c5a; } .sw.ph3 { background: linear-gradient(135deg, #3c8c5a, #f6e08a); }
+.end-journey { display: flex; gap: 16px; align-items: center; text-align: left; background: #f6f8f4; border-radius: 16px; padding: 10px 16px; margin: 10px 0 16px; }
+.end-journey .small-map { width: 130px; flex: none; }
+.end-journey p { margin: 2px 0; }
+.end-journey:empty { display: none; }
+.grand-dialog { border: none; border-radius: 22px; padding: 24px; width: min(900px, calc(100% - 24px)); max-height: 92vh; overflow-y: auto; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.4); color: var(--ink); }
+.grand-dialog::backdrop { background: rgba(10,20,15,.6); }
+.grand-dialog h2 { margin: 0 0 12px; }
+.grand-dialog canvas { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
+.grand-dialog .close { position: absolute; right: 14px; top: 14px; border: none; background: #eef1ec; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; }
+.grand-explore { text-align: left; background: #fff8e1; border: 1px solid #f3d36b; border-radius: 14px; padding: 12px 18px; margin: 16px 0; }
+.grand-explore h3 { margin: 0 0 6px; }
+.grand-explore ul { margin: 0; padding-left: 4px; list-style: none; display: grid; gap: 6px; }
+@media (max-width: 720px) {
+  .journey-card { grid-template-columns: 1fr; }
+  .journey-map { max-width: 240px; margin: 0 auto; }
+  .end-journey { flex-direction: column; text-align: center; }
+}
